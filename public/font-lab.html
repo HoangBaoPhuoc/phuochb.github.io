@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Font lab — phuochb</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Bricolage+Grotesque:opsz,wght@12..96,400..800&family=Syne:wght@400..800&family=Unbounded:wght@200..900&family=Anybody:wdth,wght@50..150,100..900&family=Darker+Grotesque:wght@300..900&family=Protest+Strike&family=Bungee&family=Chivo:wght@100..900&family=Be+Vietnam+Pro:wght@300;400;600&display=swap" rel="stylesheet" />
+<style>
+  :root { --a:#60a5fa; --b:#a5f3fc; }
+  * { box-sizing: border-box; }
+  body {
+    margin:0; padding:48px 40px 120px;
+    background:#05070f; color:#e2e8f0;
+    font-family:"Be Vietnam Pro",system-ui,sans-serif;
+  }
+  h1 { font-size:14px; letter-spacing:.24em; text-transform:uppercase; color:#64748b; font-weight:600; margin:0 0 6px; }
+  .lede { color:#94a3b8; font-size:14px; max-width:60ch; line-height:1.6; margin:0 0 44px; }
+  .row { padding:22px 0; border-top:1px solid rgba(255,255,255,.07); }
+  .meta { display:flex; align-items:baseline; gap:14px; margin-bottom:10px; flex-wrap:wrap; }
+  .num { font-size:11px; letter-spacing:.2em; color:#475569; }
+  .name { font-size:13px; letter-spacing:.14em; text-transform:uppercase; color:#cbd5e1; }
+  .note { font-size:12px; color:#64748b; }
+  .vn-yes { color:#4ade80; } .vn-no { color:#fb7185; }
+  .sample {
+    font-size:clamp(38px,5.2vw,68px); line-height:1.08; margin:0;
+    background-image:linear-gradient(to right,var(--a),var(--b));
+    -webkit-background-clip:text; background-clip:text; color:transparent;
+  }
+  .sub { font-size:clamp(26px,3vw,38px); line-height:1.1; margin:4px 0 0; color:#fff; opacity:.82; }
+  h2 { margin:64px 0 8px; font-size:14px; letter-spacing:.24em; text-transform:uppercase; color:#64748b; }
+  .fx { font-family:Anton,Impact,sans-serif; font-size:clamp(40px,5.4vw,72px); line-height:1.1; margin:0; }
+
+  /* effect A — outline, filled on hover */
+  .fx-outline { color:transparent; -webkit-text-stroke:2px #60a5fa; transition:.45s ease; cursor:default; }
+  .fx-outline:hover { -webkit-text-stroke-color:#a5f3fc; color:rgba(96,165,250,.16); }
+
+  /* effect B — half filled, half outlined */
+  .fx-mixed .fill { background-image:linear-gradient(to right,var(--a),var(--b));
+    -webkit-background-clip:text; background-clip:text; color:transparent; }
+  .fx-mixed .hollow { color:transparent; -webkit-text-stroke:1.6px rgba(165,243,252,.75); }
+
+  /* effect C — per-letter rise on hover */
+  .fx-stagger span { display:inline-block; transition:transform .35s cubic-bezier(.22,1,.36,1), color .35s; color:#93c5fd; }
+  .fx-stagger:hover span { transform:translateY(-12px); color:#a5f3fc; }
+
+  /* effect D — variable weight + width on hover (Anybody is variable) */
+  .fx-variable { font-family:Anybody,sans-serif; font-variation-settings:"wght" 800,"wdth" 100;
+    color:#bae6fd; transition:font-variation-settings .5s ease, letter-spacing .5s ease; }
+  .fx-variable:hover { font-variation-settings:"wght" 900,"wdth" 135; letter-spacing:-.02em; }
+
+  /* effect E — sliced line through the middle */
+  .fx-slice { position:relative; display:inline-block;
+    background-image:linear-gradient(to right,var(--a),var(--b));
+    -webkit-background-clip:text; background-clip:text; color:transparent; }
+  .fx-slice::after { content:""; position:absolute; left:-2%; right:-2%; top:52%; height:3px;
+    background:linear-gradient(to right,transparent,#a5f3fc,transparent); transform:scaleX(0);
+    transform-origin:left; transition:transform .5s cubic-bezier(.22,1,.36,1); }
+  .fx-slice:hover::after { transform:scaleX(1); }
+  .hint { font-size:12px; color:#64748b; margin:6px 0 0; }
+</style>
+</head>
+<body>
+  <h1>Font lab</h1>
+  <p class="lede">Chín display face, cùng cỡ chữ và cùng gradient như trên site thật. Nhóm dưới là các hiệu ứng chữ — rê chuột lên để xem. Nhắn tôi số bạn chọn.</p>
+
+  <div id="fonts"></div>
+
+  <h2>Hiệu ứng chữ — rê chuột</h2>
+
+  <div class="row">
+    <div class="meta"><span class="num">A</span><span class="name">Outline → đổ màu khi hover</span></div>
+    <p class="fx fx-outline">Featured Projects</p>
+  </div>
+
+  <div class="row">
+    <div class="meta"><span class="num">B</span><span class="name">Nửa đặc nửa rỗng</span></div>
+    <p class="fx fx-mixed"><span class="fill">Featured</span> <span class="hollow">Projects</span></p>
+  </div>
+
+  <div class="row">
+    <div class="meta"><span class="num">C</span><span class="name">Từng chữ nhấc lên</span></div>
+    <p class="fx fx-stagger" id="stagger">Featured Projects</p>
+  </div>
+
+  <div class="row">
+    <div class="meta"><span class="num">D</span><span class="name">Variable — đậm và nở ra khi hover</span><span class="note">font Anybody</span></div>
+    <p class="fx fx-variable">Featured Projects</p>
+  </div>
+
+  <div class="row">
+    <div class="meta"><span class="num">E</span><span class="name">Gạch ngang chạy qua</span></div>
+    <p class="fx"><span class="fx-slice">Featured Projects</span></p>
+  </div>
+
+<script>
+const FONTS = [
+  ['Anton', 'Anton', 400, true, 'dang dung — poster phim, hep, rat nang'],
+  ['Bricolage Grotesque', 'Bricolage Grotesque', 800, true, 'be rong chu khong deu, chat zine/studio'],
+  ['Syne', 'Syne', 800, false, 'hinh hoc la, dac trung studio nghe thuat'],
+  ['Unbounded', 'Unbounded', 800, true, 'geometric, chu O va S rat rieng'],
+  ['Anybody', 'Anybody', 800, true, 'variable: keo rong/hep va do dam duoc'],
+  ['Darker Grotesque', 'Darker Grotesque', 900, true, 'cao, hep, x-height thap'],
+  ['Protest Strike', 'Protest Strike', 400, true, 'chat bieu ngu, net cat vat'],
+  ['Bungee', 'Bungee', 400, true, 'bien hieu, chi co chu hoa'],
+  ['Chivo', 'Chivo', 900, true, 'grotesque den, trung tinh va chac'],
+];
+const host = document.getElementById('fonts');
+FONTS.forEach(([label, fam, wt, vn, note], i) => {
+  const row = document.createElement('div');
+  row.className = 'row';
+  const meta = document.createElement('div');
+  meta.className = 'meta';
+  meta.innerHTML = `<span class="num">${String(i + 1).padStart(2, '0')}</span>` +
+    `<span class="name"></span>` +
+    `<span class="${vn ? 'vn-yes' : 'vn-no'}">${vn ? 'co tieng Viet' : 'KHONG co tieng Viet'}</span>` +
+    `<span class="note"></span>`;
+  meta.children[1].textContent = label;
+  meta.children[3].textContent = note;
+  const a = document.createElement('p');
+  a.className = 'sample';
+  a.textContent = 'Featured Projects';
+  a.style.fontFamily = `"${fam}"`;
+  a.style.fontWeight = wt;
+  const b = document.createElement('p');
+  b.className = 'sub';
+  b.textContent = 'Hoang Bao Phuoc';
+  b.style.fontFamily = `"${fam}"`;
+  b.style.fontWeight = wt;
+  row.append(meta, a, b);
+  host.appendChild(row);
+});
+const st = document.getElementById('stagger');
+const text = st.textContent;
+st.textContent = '';
+[...text].forEach((ch, i) => {
+  const s = document.createElement('span');
+  s.textContent = ch === ' ' ? ' ' : ch;
+  s.style.transitionDelay = (i * 28) + 'ms';
+  st.appendChild(s);
+});
+</script>
+</body>
+</html>

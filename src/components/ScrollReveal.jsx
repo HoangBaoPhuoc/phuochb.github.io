@@ -5,7 +5,8 @@ export default function ScrollReveal({
   children, 
   direction = 'up', // 'up', 'left', 'right'
   sidebar = false, // if true, it's coming from the side
-  className = ''   
+  delay = 0,       // stagger a group of siblings
+  className = ''
 }) {
   const getVariants = () => {
     // "Combined appear from bottom and both sides" - we can simulate this by variations
@@ -34,7 +35,7 @@ export default function ScrollReveal({
       initial="hidden"
       whileInView="visible"
       viewport={{ once: true, amount: 0.15 }} // Trigger when 15% visible
-      transition={{ duration: 1.0, ease: "easeOut" }} // Slower transition
+      transition={{ duration: 1.0, delay, ease: "easeOut" }} // Slower transition
       variants={getVariants()}
       className={className}
     >

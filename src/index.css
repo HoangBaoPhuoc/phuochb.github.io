@@ -1,3 +1,4 @@
+@import url("https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&display=swap");
 @import url("https://fonts.googleapis.com/css2?family=Rouge+Script&display=swap");
 @import url("https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@300;400;500;600;700&display=swap");
 @import url("https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;500;600;700;800&display=swap");
@@ -21,4 +22,133 @@ body {
 
 .glass-header {
   @apply bg-white/5 backdrop-blur-lg border-b border-white/5;
+}
+
+/* --- Animated backdrop ---------------------------------------------------
+   Drifting colour fields + film grain. Only transform is animated: the blur
+   is rasterised once per layer, so this stays cheap even next to the pinned
+   horizontal rail. */
+
+.aurora-blob {
+  position: absolute;
+  border-radius: 9999px;
+  filter: blur(70px);
+  /* adds light to Background.png instead of covering it */
+  mix-blend-mode: screen;
+  will-change: transform;
+}
+
+.grain-layer {
+  position: absolute;
+  /* oversized so the shifting never exposes an edge */
+  inset: -150%;
+  opacity: 0.055;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  animation: grain-shift 0.9s steps(1) infinite;
+  will-change: transform;
+}
+
+@keyframes grain-shift {
+  0% {
+    transform: translate3d(0, 0, 0);
+  }
+  20% {
+    transform: translate3d(-3%, 2%, 0);
+  }
+  40% {
+    transform: translate3d(2%, -3%, 0);
+  }
+  60% {
+    transform: translate3d(-2%, -2%, 0);
+  }
+  80% {
+    transform: translate3d(3%, 1%, 0);
+  }
+  100% {
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .grain-layer {
+    animation: none;
+  }
+}
+
+/* The projects rail pins its heading and the tallest card into one 100vh
+   frame. On a short viewport (1366x768 laptops, browsers with lots of
+   chrome) a 60px heading plus that card cannot both fit, so the heading
+   steps down rather than the card getting clipped. Full-height screens see
+   the same size as every other section title. */
+@media (max-height: 880px) {
+  h2.rail-heading {
+    font-size: 3rem;
+    line-height: 1.12;
+  }
+
+  /* No height to spare at this size: the dots keep their row but give up
+     their breathing room rather than sitting on top of the card. */
+  .rail-dots {
+    padding-bottom: 0.25rem;
+  }
+}
+@media (max-height: 760px) {
+  h2.rail-heading {
+    font-size: 2.5rem;
+    line-height: 1.12;
+  }
+}
+
+/* --- Horizontal containment ----------------------------------------------
+   overflow-x: clip, not hidden. `hidden` forces the other axis to `auto`,
+   which would (a) re-clip the cards' shadows vertically and (b) turn the
+   element into a scroll container, which is what `position: sticky` anchors
+   to - the pinned rail would break. `clip` creates no scroll container and
+   leaves overflow-y: visible genuinely visible. */
+.clip-x {
+  overflow-x: clip;
+}
+
+html,
+body {
+  overflow-x: clip;
+  max-width: 100%;
+}
+
+/* --- Scrollbar -----------------------------------------------------------
+   Hidden outright, the way gallery and studio sites do it: the OS scrollbar
+   is a chrome element and it breaks a full-bleed layout. Scrolling itself is
+   untouched - only the widget is gone. A ScrollProgress component draws a
+   gradient hairline on the right edge in its place. */
+* {
+  scrollbar-width: none;
+}
+
+::-webkit-scrollbar {
+  width: 0;
+  height: 0;
+}
+
+/* --- Heading highlight ---------------------------------------------------
+   Registering the custom property lets its value be interpolated, so the
+   glow eases in and out instead of snapping. */
+@property --ho {
+  syntax: '<number>';
+  inherits: false;
+  initial-value: 0;
+}
+
+.section-heading {
+  transition: --ho 180ms ease-out;
+}
+
+/* --- Display face --------------------------------------------------------
+   Declared here rather than in tailwind.config.js: that file is only read
+   when the dev server boots, so changing a font there does nothing until a
+   restart. This rule sits after @tailwind utilities, so it wins on order.
+   Anton carries the vietnamese subset, so diacritics need no fallback. */
+.font-display {
+  /* Bricolage Grotesque is variable; the weight comes from the utility class
+     on each heading, not from here. It carries the vietnamese subset. */
+  font-family: "Bricolage Grotesque", Impact, sans-serif;
 }

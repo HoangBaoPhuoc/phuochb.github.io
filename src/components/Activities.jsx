@@ -1,5 +1,6 @@
 import React from 'react';
 import Section from './Section';
+import SectionHeading from './SectionHeading';
 import ScrollReveal from './ScrollReveal';
 import { Users, Star } from 'lucide-react';
 
@@ -42,9 +43,9 @@ export default function Activities() {
 
   return (
     <Section id="activities">
-      <h2 className="text-5xl md:text-6xl font-bold mb-12 text-center bg-clip-text text-transparent bg-gradient-to-r from-blue-400 to-cyan-200">
+      <SectionHeading index="04" label="Activities" meta="Community" wrapperClassName="mb-12">
         Union & Social Activities
-      </h2>
+      </SectionHeading>
       
       <div className="max-w-6xl mx-auto space-y-12">
         {/* University */}

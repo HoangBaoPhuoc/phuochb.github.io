@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from "react";
+import MetaRule from './MetaRule';
 import { motion, AnimatePresence } from "framer-motion";
 import {
   Mail,
@@ -79,19 +80,19 @@ export default function Hero() {
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 1.2, ease: "easeOut" }}
             >
-              <div className="flex items-center gap-4 mb-4">
-                <div className="h-[1px] w-12 bg-blue-200"></div>
-                <span className="text-blue-200 font-bold tracking-widest uppercase text-sm font-raleway">
-                  Portfolio
-                </span>
+              <div className="mb-6 flex items-center gap-4 font-mono text-[10px] uppercase tracking-[0.28em] text-gray-400">
+                <span className="h-px w-12 bg-blue-300/70" />
+                <span>Portfolio</span>
+                <span className="text-white/20">/</span>
+                <span className="text-gray-500">Ho Chi Minh City</span>
               </div>
 
-              <h1 className="text-6xl md:text-7xl lg:text-9xl font-bold font-raleway text-white leading-tight mb-4 drop-shadow-2xl">
+              <h1 className="font-display text-6xl md:text-7xl lg:text-9xl font-extrabold tracking-[-0.02em] text-white leading-[1.04] mb-4 drop-shadow-2xl">
                 Hoang Bao <br className="hidden md:block" /> Phuoc
               </h1>
 
               <h2 className="text-2xl md:text-3xl font-bold font-gilroy mb-8 tracking-wide bg-clip-text text-transparent bg-gradient-to-r from-blue-200 to-cyan-200">
-                Cloud Security & DevSecOps
+                Cloud Engineer · Azure & Microsoft 365
               </h2>
 
               <div className="flex flex-col sm:flex-row gap-6 items-start sm:items-center">
@@ -137,6 +138,13 @@ export default function Hero() {
         <section className="relative px-6 md:px-20 pb-20 space-y-32">
           {/* Row 1: Intro Text + Portrait 1 */}
           <div className="max-w-7xl mx-auto grid md:grid-cols-2 gap-20 items-center">
+            <MetaRule
+              index="01"
+              label="Profile"
+              meta="Who I am"
+              weight="base"
+              className="md:col-span-2 -mb-10"
+            />
             <motion.div
               initial="hidden"
               whileInView="visible"
@@ -145,11 +153,12 @@ export default function Hero() {
               className="text-gray-300 space-y-6 text-xl leading-relaxed font-light text-justify"
             >
               <p>
-                I am a third-year Information Security student at the University
-                of Information Technology (VNU-HCM) with a strong interest in
-                DevOps and Cloud Engineering. I am passionate about building
-                practical systems that are reliable, scalable, and secure, and
-                that deliver real value to users.
+                I am a final-year Information Security student at the University
+                of Information Technology (VNU-HCM) and a Cloud Engineer at
+                Noventiq Vietnam, a Microsoft CSP partner. I deliver Azure and
+                Microsoft 365 infrastructure projects for enterprise clients in
+                banking, retail and manufacturing, from assessment and design
+                through to production rollout.
               </p>
               <p>
                 I enjoy working on hands-on projects involving Linux, Docker,
@@ -161,13 +170,12 @@ export default function Hero() {
                 design.
               </p>
               <p>
-                Although my academic background is in Information Security, I am
-                actively expanding my career path toward DevOps and Cloud
-                Engineering, where I can combine security principles with modern
-                engineering practices. My goal is to gain real-world experience
-                in a professional environment, contribute meaningful value to
-                products and users, and grow into a reliable and well-rounded
-                Cloud/DevOps engineer.
+                My academic background is in Information Security, and it shapes
+                how I build: identity-first, least privilege, auditable by
+                default. I am deepening that into cloud platform engineering,
+                with Microsoft Certified: Azure Administrator Associate (AZ-104)
+                behind me and Infrastructure as Code, Kubernetes and multi-cloud
+                architecture as the current focus.
               </p>
             </motion.div>
             <motion.div
@@ -179,8 +187,8 @@ export default function Hero() {
             >
               <div className="absolute inset-0 bg-blue-500/20 rounded-2xl blur-xl group-hover:blur-2xl transition-all duration-500" />
               <img
-                src="/images/Portrait-1.JPG"
-                alt="Portrait 1"
+                src="/images/portrait-main.jpg"
+                alt="Hoang Bao Phuoc"
                 className="relative rounded-2xl shadow-2xl w-full object-cover transform group-hover:scale-[1.02] transition-transform duration-500 border border-white/10"
               />
             </motion.div>
@@ -188,6 +196,13 @@ export default function Hero() {
 
           {/* Row 2: Event Image + Activity Text */}
           <div className="max-w-7xl mx-auto grid md:grid-cols-2 gap-20 items-center">
+            <MetaRule
+              index="02"
+              label="Community"
+              meta="Student union"
+              weight="base"
+              className="md:col-span-2 -mb-10"
+            />
             <motion.div
               initial="hidden"
               whileInView="visible"
@@ -241,6 +256,13 @@ export default function Hero() {
 
           {/* Row 3: Personal Text + Portrait 2 */}
           <div className="max-w-7xl mx-auto grid md:grid-cols-2 gap-20 items-center">
+            <MetaRule
+              index="03"
+              label="Off duty"
+              meta="Da Nang · film"
+              weight="base"
+              className="md:col-span-2 -mb-10"
+            />
             <motion.div
               initial="hidden"
               whileInView="visible"

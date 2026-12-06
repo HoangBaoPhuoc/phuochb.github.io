@@ -1,5 +1,6 @@
 import React from 'react';
 import Section from './Section';
+import SectionHeading from './SectionHeading';
 import { GraduationCap } from 'lucide-react';
 
 export default function About() {
@@ -9,15 +10,15 @@ export default function About() {
         
         {/* Left Column: About Text */}
         <div className="space-y-8">
-          <h2 className="text-5xl md:text-6xl font-bold bg-clip-text text-transparent bg-gradient-to-r from-blue-400 to-cyan-200 text-left">
+          <SectionHeading align="left" index="01" label="About" meta="Profile">
             About Me
-          </h2>
+          </SectionHeading>
           <div className="text-xl text-gray-300 leading-relaxed space-y-6">
             <p className="text-justify">
-              I am an aspiring <strong className="text-white">Cloud Security and DevSecOps Engineer</strong> with a strong foundation in cloud infrastructure, DevOps automation, and security engineering, focused on building systems that are scalable, resilient, and secure by design. With an academic background in Information Security, I bring a practical security-first mindset—not aiming for perfect protection, but designing for early defense, resilience, and effective incident response across cloud and DevOps workflows.
+              I am a <strong className="text-white">Cloud Engineer</strong> at Noventiq Vietnam, a Microsoft CSP partner, where I deliver Azure and Microsoft 365 infrastructure projects for enterprise clients in banking, retail and manufacturing — from assessment and high-level design, through lab validation, to production rollout. My academic background is in Information Security, and it shapes how I build: identity-first, least privilege, auditable by default.
             </p>
             <p className="text-justify">
-              I am particularly interested in <strong className="text-white">Cloud Security, DevSecOps practices, Zero Trust Architecture, and Infrastructure as Code (IaC)</strong>, where security and incident response considerations are embedded into CI/CD pipelines and cloud-native environments from the early design stages. Through hands-on projects and personal labs, I have gained experience with OpenStack, Kubernetes, and public cloud platforms, applying policy-as-code, identity-driven security, and automated infrastructure provisioning to real-world scenarios.
+              Day to day I work across <strong className="text-white">Azure landing zones, Infrastructure as Code with Terraform, hybrid identity between on-premises Active Directory and Entra ID, and endpoint security with Microsoft Defender for Endpoint and Conditional Access</strong>, extending the same depth into AWS and Google Cloud. Alongside client work I am completing a thesis on Zero Trust detection and response for microservices across multi-cloud, which is where my interest in policy-as-code, workload identity and ML-assisted SOAR comes from.
             </p>
           </div>
         </div>
@@ -45,6 +46,7 @@ export default function About() {
                 
                 <ul className="list-disc list-inside text-gray-300 mt-4 space-y-2 marker:text-blue-500 text-base">
                   <li>GPA: <span className="text-white font-bold">8.57 / 10</span></li>
+                  <li>Microsoft Certified: <span className="text-white font-bold">Azure Administrator Associate (AZ-104)</span> <span className="text-gray-500 italic">(Sep 2026)</span></li>
                   <li>Executive Member, Faculty Networks and Communications Young Union <span className="text-gray-500 italic">(May 2024 – Present)</span></li>
                                     <li>Actively involved in organizing most faculty activities and events, with significant responsibility for event planning, coordination, and design.</li>
                 </ul>

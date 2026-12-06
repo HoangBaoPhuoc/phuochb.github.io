@@ -14,6 +14,8 @@ import Login from "./components/Login";
 import RestrictedPage from "./components/RestrictedPage";
 import ProtectedRoute from "./components/ProtectedRoute";
 import CursorSpotlight from "./components/CursorSpotlight";
+import AnimatedBackdrop from "./components/AnimatedBackdrop";
+import ScrollProgress from "./components/ScrollProgress";
 import PageTransition from "./components/PageTransition";
 
 function AnimatedRoutes() {
@@ -103,6 +105,7 @@ function AppContent() {
       <ScrollToTop />
       <div className="min-h-screen text-slate-100 font-raleway">
         {!isRestrictedPage && <CursorSpotlight />}
+        {!isRestrictedPage && <ScrollProgress />}
 
         {/* Fixed Background - Global */}
         <div className="fixed inset-0 z-[-1] bg-black">
@@ -113,6 +116,7 @@ function AppContent() {
               bgLoaded ? "opacity-100" : "opacity-0"
             }`}
           />
+          {!isRestrictedPage && <AnimatedBackdrop />}
         </div>
 
         {!isRestrictedPage && <Header />}

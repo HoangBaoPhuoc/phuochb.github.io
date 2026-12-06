@@ -1,22 +1,35 @@
 import React, { useState, useEffect } from "react";
+import { motion } from "framer-motion";
 import { Menu, X, Lock, LogOut, Shield } from "lucide-react";
 import { useNavigate, useLocation } from "react-router-dom";
 import { useAuth } from "../auth/useAuth";
+import scrollToSection from "../utils/scrollToSection";
 
+// Gallery and studio sites set navigation as small, wide-tracked type with a
+// hairline marking the current section - no pill, no glass, no glow. The
+// chrome is meant to disappear and leave the work on screen.
 const NavLink = ({ name, active, onClick }) => (
   <button
     onClick={onClick}
-    className={`font-gilroy text-lg font-medium transition-all duration-500 px-4 py-2 rounded-lg border border-transparent 
-      ${active ? "text-blue-400" : "text-gray-300 hover:text-white"}
-      hover:bg-white/10 hover:shadow-lg hover:border-white/10
-    `}
+    className={`group relative py-2 font-gilroy text-[11px] uppercase tracking-[0.18em] transition-colors duration-300 ${
+      active ? "text-white" : "text-white/45 hover:text-white"
+    }`}
   >
     {name}
+    {active && (
+      <motion.span
+        layoutId="nav-rule"
+        transition={{ type: "spring", stiffness: 420, damping: 38 }}
+        className="absolute -bottom-0.5 left-0 right-0 h-px bg-gradient-to-r from-blue-400 to-cyan-200"
+      />
+    )}
+    {!active && (
+      <span className="absolute -bottom-0.5 left-0 h-px w-0 bg-white/30 transition-all duration-300 group-hover:w-full" />
+    )}
   </button>
 );
 
 export default function Header() {
-  const [isScrolled, setIsScrolled] = useState(false);
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [activeSection, setActiveSection] = useState("");
   const navigate = useNavigate();
@@ -31,17 +44,18 @@ export default function Header() {
 
   useEffect(() => {
     const handleScroll = () => {
-      setIsScrolled(window.scrollY > 20);
-
       if (location.pathname === "/") {
         setActiveSection("home");
         return;
       }
 
-      // Update active section only if we are on the portfolio page
       if (location.pathname === "/portfolio") {
+        // Must match the render order in MainContent, and must list every
+        // section that has a nav item - "experience" was missing here, which
+        // is why that item never lit up.
         const sections = [
           "about",
+          "experience",
           "skills",
           "activities",
           "projects",
@@ -54,24 +68,17 @@ export default function Header() {
         for (const section of sections) {
           const element = document.getElementById(section);
           if (element) {
-            const rect = element.getBoundingClientRect();
-            // If the top of the section is above the middle of the viewport
-            // AND the bottom is below the header (visible), it's a candidate.
-            // We pick the LAST one that satisfies "top <= middle" (meaning we scrolled past its start)
-            if (rect.top <= viewportMiddle) {
+            if (element.getBoundingClientRect().top <= viewportMiddle) {
               currentSection = section;
             }
           }
         }
 
-        if (currentSection) {
-          setActiveSection(currentSection);
-        }
+        if (currentSection) setActiveSection(currentSection);
       }
     };
 
     window.addEventListener("scroll", handleScroll);
-    // Trigger once on mount/location change
     handleScroll();
 
     return () => window.removeEventListener("scroll", handleScroll);
@@ -79,41 +86,32 @@ export default function Header() {
 
   const handleNavClick = (href) => {
     const targetId = href.substring(1);
+    setIsMenuOpen(false);
 
-    // Special case for Home - always go to landing page
     if (href === "#home") {
-      setActiveSection("home"); // Instant feedback
-      if (location.pathname !== "/") {
-        navigate("/");
-      } else {
-        window.scrollTo({ top: 0, behavior: "smooth" });
-      }
-      setIsMenuOpen(false);
+      setActiveSection("home");
+      if (location.pathname !== "/") navigate("/");
+      else window.scrollTo({ top: 0, behavior: "smooth" });
       return;
     }
 
-    // Set active section immediately for feedback
     setActiveSection(targetId);
 
-    // For other links, ensure we are on portfolio page
     if (location.pathname !== "/portfolio") {
-      navigate("/portfolio");
-      // Small delay to allow navigation before scrolling
-      setTimeout(() => {
-        const element = document.getElementById(targetId);
-        if (element) element.scrollIntoView({ behavior: "smooth" });
-      }, 100);
-    } else {
-      // We are already on portfolio, just scroll
-      const element = document.getElementById(targetId);
-      if (element) element.scrollIntoView({ behavior: "smooth" });
+      // Hand the target to the page instead of racing it with a timeout: the
+      // route mounts behind a 0.7s transition, so nothing exists to scroll to
+      // yet. MainContent performs the jump once it has laid out.
+      navigate("/portfolio", { state: { scrollTo: targetId } });
+      return;
     }
-    setIsMenuOpen(false);
+
+    scrollToSection(targetId);
   };
 
   const navItems = [
     { name: "Home", href: "#home" },
     { name: "About", href: "#about" },
+    { name: "Experience", href: "#experience" },
     { name: "Skills", href: "#skills" },
     { name: "Activities", href: "#activities" },
     { name: "Projects", href: "#projects" },
@@ -121,22 +119,20 @@ export default function Header() {
   ];
 
   return (
-    <header
-      className={`fixed top-0 left-0 right-0 z-50 transition-all duration-700 ${
-        isScrolled ? "py-4 backdrop-blur-md bg-black/50" : "py-5 bg-transparent"
-      }`}
-    >
-      <div className="w-full px-6 md:px-12 flex items-center justify-between gap-12">
-        {/* Logo */}
+    <header className="fixed inset-x-0 top-0 z-50">
+      {/* A scrim rather than a blurred bar: it keeps the type legible over
+          whatever is underneath without drawing a panel across the page. */}
+      <div className="pointer-events-none absolute inset-0 -z-10 bg-gradient-to-b from-black/85 via-black/45 to-transparent" />
+
+      <div className="mx-auto flex max-w-screen-2xl items-center justify-between gap-10 px-6 py-6 md:px-12">
         <div
           onClick={() => handleNavClick("#home")}
-          className="text-2xl font-bold font-gilroy cursor-pointer bg-clip-text text-transparent bg-gradient-to-r from-blue-400 to-cyan-200 hover:opacity-80 transition-opacity"
+          className="cursor-pointer select-none bg-gradient-to-r from-blue-400 to-cyan-200 bg-clip-text font-gilroy text-xl font-bold tracking-tight text-transparent transition-opacity hover:opacity-70"
         >
           phuochb
         </div>
 
-        {/* Desktop Nav */}
-        <nav className="hidden md:flex items-center gap-6">
+        <nav className="hidden items-center gap-8 md:flex">
           {navItems.map((item) => (
             <NavLink
               key={item.name}
@@ -145,87 +141,92 @@ export default function Header() {
               onClick={() => handleNavClick(item.href)}
             />
           ))}
+        </nav>
 
+        <div className="flex items-center gap-4">
           {isAuthenticated ? (
             <>
               <button
                 onClick={() => navigate("/restricted")}
-                className="ml-6 p-2 rounded-full hover:bg-green-500/20 transition-all duration-500 text-green-400 hover:text-green-300 flex items-center gap-2"
+                className="hidden text-green-400/70 transition-colors hover:text-green-300 md:block"
                 title="Restricted Area"
               >
-                <Shield size={20} />
+                <Shield size={16} />
               </button>
               <button
                 onClick={handleLogout}
-                className="p-2 rounded-full hover:bg-red-500/20 transition-all duration-500 text-red-400 hover:text-red-300 flex items-center gap-2"
+                className="hidden text-red-400/70 transition-colors hover:text-red-300 md:block"
                 title="Logout"
               >
-                <LogOut size={20} />
+                <LogOut size={16} />
               </button>
             </>
           ) : (
             <button
               onClick={() => navigate("/secret")}
-              className="ml-6 p-2 rounded-full hover:bg-white/10 transition-all duration-500 text-gray-400 hover:text-white"
+              className="hidden text-white/35 transition-colors hover:text-white md:block"
               title="Secret Feature (Locked)"
             >
-              <Lock size={20} />
+              <Lock size={16} />
             </button>
           )}
-        </nav>
 
-        {/* Mobile Menu Button */}
-        <button
-          className="md:hidden text-white ml-auto"
-          onClick={() => setIsMenuOpen(!isMenuOpen)}
-        >
-          {isMenuOpen ? <X size={28} /> : <Menu size={28} />}
-        </button>
+          <button
+            className="text-white md:hidden"
+            onClick={() => setIsMenuOpen(!isMenuOpen)}
+            aria-label={isMenuOpen ? "Close menu" : "Open menu"}
+          >
+            {isMenuOpen ? <X size={24} /> : <Menu size={24} />}
+          </button>
+        </div>
+      </div>
 
-        {/* Mobile Menu Overlay */}
-        {isMenuOpen && (
-          <div className="absolute top-full left-0 right-0 bg-black/95 backdrop-blur-xl border-t border-white/10 p-6 flex flex-col gap-6 md:hidden shadow-2xl">
-            {navItems.map((item) => (
+      {isMenuOpen && (
+        <div className="mx-6 flex flex-col gap-1 border-t border-white/10 bg-black/95 p-4 md:hidden">
+          {navItems.map((item) => (
+            <button
+              key={item.name}
+              onClick={() => handleNavClick(item.href)}
+              className={`px-2 py-3 text-left font-gilroy text-xs uppercase tracking-[0.18em] transition-colors ${
+                activeSection === item.href.substring(1)
+                  ? "text-white"
+                  : "text-white/45 hover:text-white"
+              }`}
+            >
+              {item.name}
+            </button>
+          ))}
+          {isAuthenticated ? (
+            <>
               <button
-                key={item.name}
-                onClick={() => handleNavClick(item.href)}
-                className="text-lg font-gilroy text-gray-300 hover:text-white text-left px-4 py-2 hover:bg-white/10 rounded-lg transition-all duration-300"
-              >
-                {item.name}
-              </button>
-            ))}
-            {isAuthenticated ? (
-              <>
-                <button
-                  onClick={() => {
-                    navigate("/restricted");
-                    setIsMenuOpen(false);
-                  }}
-                  className="px-4 py-2 text-green-400 flex items-center gap-2 cursor-pointer hover:text-green-300 hover:bg-green-500/10 rounded-lg transition-all"
-                >
-                  <Shield size={16} /> Restricted Area
-                </button>
-                <button
-                  onClick={handleLogout}
-                  className="px-4 py-2 text-red-400 flex items-center gap-2 cursor-pointer hover:text-red-300 hover:bg-red-500/10 rounded-lg transition-all"
-                >
-                  <LogOut size={16} /> Logout
-                </button>
-              </>
-            ) : (
-              <div
                 onClick={() => {
-                  navigate("/secret");
+                  navigate("/restricted");
                   setIsMenuOpen(false);
                 }}
-                className="px-4 py-2 text-gray-400 flex items-center gap-2 cursor-pointer hover:text-white transition-colors"
+                className="flex items-center gap-2 px-2 py-3 text-xs uppercase tracking-[0.18em] text-green-400/80"
               >
-                <Lock size={16} /> Secret (Locked)
-              </div>
-            )}
-          </div>
-        )}
-      </div>
+                <Shield size={14} /> Restricted Area
+              </button>
+              <button
+                onClick={handleLogout}
+                className="flex items-center gap-2 px-2 py-3 text-xs uppercase tracking-[0.18em] text-red-400/80"
+              >
+                <LogOut size={14} /> Logout
+              </button>
+            </>
+          ) : (
+            <button
+              onClick={() => {
+                navigate("/secret");
+                setIsMenuOpen(false);
+              }}
+              className="flex items-center gap-2 px-2 py-3 text-xs uppercase tracking-[0.18em] text-white/45"
+            >
+              <Lock size={14} /> Secret (Locked)
+            </button>
+          )}
+        </div>
+      )}
     </header>
   );
 }

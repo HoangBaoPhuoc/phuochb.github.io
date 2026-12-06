@@ -1,6 +1,10 @@
 import React from 'react';
 import ScrollReveal from './ScrollReveal';
 
+// No scroll-mt: scroll-margin-top offsets the landing point DOWNWARDS, and
+// those pixels are filled by whatever precedes the section - landing on
+// Awards left the tail of the pinned projects rail showing along the top
+// edge. The section's own py-20 already clears the fixed header.
 export default function Section({ children, id, className = '' }) {
   return (
     <section id={id} className={`py-20 px-6 md:px-12 lg:px-20 max-w-screen-2xl mx-auto overflow-hidden ${className}`}>
